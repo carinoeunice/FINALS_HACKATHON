@@ -1,0 +1,35 @@
+body{
+    font-family: Arial;
+    background:#f4f6f9;
+    text-align:center;
+    padding:40px;
+    }
+    
+    .container{
+    width:400px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    select,input{
+    width:90%;
+    padding:8px;
+    margin:5px;
+    }
+    
+    button{
+    padding:10px;
+    width:95%;
+    background:#4CAF50;
+    color:white;
+    border:none;
+    cursor:pointer;
+    }
+    
+    .result{
+    margin-top:15px;
+    font-weight:bold;
+    }

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConcernTrack - Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Firebase SDKs (optional if you want backend sync) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <div class="auth-overlay" id="adminAuth">
+        <a class="overlay-back" href="index.html">← Back</a>
+        <div class="auth-box">
+            <h2>Admin Login</h2>
+            <p>Enter the admin password to access the dashboard.</p>
+            <form id="adminLoginForm">
+                <input type="password" id="adminPassword" placeholder="Password" autocomplete="off" />
+                <button id="adminLoginBtn" type="submit">Login</button>
+            </form>
+            <p class="auth-error" id="authError" style="display:none;">Incorrect password. Try again.</p>
+        </div>
+    </div>
+
+    <div class="container" id="adminContent">
+        <header>
+            <h1>ConcernTrack</h1>
+            <p>Admin Dashboard</p>
+            <div class="header-actions">
+                <button id="logoutBtn" class="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <div class="metrics">
+            <div class="metric-card">
+                <h3>Total Concerns</h3>
+                <span id="totalConcerns">0</span>
+            </div>
+            <div class="metric-card">
+                <h3>Avg Response Time</h3>
+                <span id="avgResponse">0h</span>
+            </div>
+            <div class="metric-card">
+                <h3>Escalation Rate</h3>
+                <span id="escalationRate">0%</span>
+            </div>
+        </div>
+
+        <div class="chart-wrapper">
+            <canvas id="statusChart" width="280" height="180"></canvas>
+        </div>
+        <div class="controls">
+            <button onclick="exportCSV()">Export CSV</button>
+            <button onclick="exportPDF()">Export PDF</button>
+        </div>
+
+        <h3>All Concerns</h3>
+        <div id="adminConcerns"></div>
+
+        <div id="notifications"></div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+    <script>
+        const ADMIN_PASSWORD = 'admin123'; // change this to your own secret
+
+        function checkAdminAccess() {
+            const allowed = localStorage.getItem('concerntrack_isAdmin') === 'true';
+            const overlay = document.getElementById('adminAuth');
+            const content = document.getElementById('adminContent');
+            const pwInput = document.getElementById('adminPassword');
+            const error = document.getElementById('authError');
+
+            if (allowed) {
+                overlay.style.display = 'none';
+                content.style.display = 'block';
+
+                // Ensure dashboard UI renders after auth
+                if (typeof updateMetrics === 'function') updateMetrics();
+                if (typeof renderAdminView === 'function') renderAdminView();
+
+                return true;
+            }
+
+            // clear password input and error when showing login
+            if (pwInput) pwInput.value = '';
+            if (error) error.style.display = 'none';
+            overlay.style.display = 'flex';
+            content.style.display = 'none';
+            return false;
+        }
+
+        function attemptAdminLogin() {
+            const value = document.getElementById('adminPassword').value;
+            const error = document.getElementById('authError');
+
+            if (value === ADMIN_PASSWORD) {
+                localStorage.setItem('concerntrack_isAdmin', 'true');
+                error.style.display = 'none';
+                checkAdminAccess();
+            } else {
+                error.style.display = 'block';
+            }
+        }
+
+        document.getElementById('adminLoginBtn').addEventListener('click', attemptAdminLogin);
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            attemptAdminLogin();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('concerntrack_isAdmin');
+            const pwInput = document.getElementById('adminPassword');
+            const error = document.getElementById('authError');
+            if (pwInput) pwInput.value = '';
+            if (error) error.style.display = 'none';
+            checkAdminAccess();
+        });
+
+        window.addEventListener('DOMContentLoaded', checkAdminAccess);
+    </script>
+</body>
+</html>

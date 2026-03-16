@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConcernTrack - Student Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Firebase SDKs (optional if you want backend sync) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ConcernTrack</h1>
+            <p>Student Portal</p>
+            <a class="home-btn" href="index.html" title="Back to Home">Home</a>
+        </header>
+
+        <h2>Submit New Concern</h2>
+        <form id="concernForm">
+            <select id="category" required>
+                <option value="">Select Category</option>
+                <option value="Academic">Academic</option>
+                <option value="Financial">Financial</option>
+                <option value="Welfare">Welfare</option>
+            </select>
+            <select id="program" required>
+                <option value="">Select Program</option>
+                <!-- Options are populated dynamically based on selected category -->
+            </select>
+            <textarea id="description" placeholder="Describe your concern..." required></textarea>
+            <input type="file" id="attachment" accept=".pdf,.doc,.jpg">
+            <label>
+                <input type="checkbox" id="anonymous"> Submit Anonymously
+            </label>
+            <button type="submit">Submit Concern</button>
+        </form>
+
+        <h3>Your Concerns</h3>
+        <div id="studentConcerns"></div>
+
+        <div id="notifications"></div>
+
+        <!-- AI ChatBot UI -->
+        <button id="chatToggle" class="chat-toggle">💬 AI Assistant</button>
+        <div id="chatContainer" class="chat-container">
+            <div class="chat-header">
+                <span>AI Assistant</span>
+                <button id="chatClose" class="chat-close">&times;</button>
+            </div>
+            <div id="chatMessages" class="chat-messages"></div>
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Ask about your concerns...">
+                <button id="chatSendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+    <script src="chat.js"></script>
+</body>
+</html>
